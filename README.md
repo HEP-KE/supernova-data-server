@@ -1,6 +1,6 @@
 # sn-mcp-server
 
-[![CI](https://github.com/nesar-ai-assistant/sn-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/nesar-ai-assistant/sn-mcp-server/actions/workflows/ci.yml)
+[![CI](https://github.com/HEP-KE/sn-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/sn-mcp-server/actions/workflows/ci.yml)
 `data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
 
 MCP server for Type Ia supernova cosmology on public data: Pantheon+, DES-SN5YR, Union3/UNITY1.5 and DES-Dovekie.
@@ -136,7 +136,7 @@ The Tripp fit uses diagonal per-SN errors, not the full systematic covariance. D
 ## Install and run
 
 ```bash
-git clone https://github.com/nesar-ai-assistant/sn-mcp-server.git && cd sn-mcp-server
+git clone https://github.com/HEP-KE/sn-mcp-server.git && cd sn-mcp-server
 uv sync                                  # creates this server's own .venv from uv.lock
 ./run_server.sh                          # stdio (what agent clients launch)
 ./run_server.sh --transport streamable-http --port 8010   # URL endpoint at http://127.0.0.1:8010/mcp
