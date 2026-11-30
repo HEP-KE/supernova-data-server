@@ -1,5 +1,8 @@
 # sn-mcp-server
 
+[![CI](https://github.com/nesar-ai-assistant/sn-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/nesar-ai-assistant/sn-mcp-server/actions/workflows/ci.yml)
+`data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
+
 MCP server for Type Ia supernova cosmology on public data: Pantheon+, DES-SN5YR, Union3/UNITY1.5 and DES-Dovekie.
 An agent can fetch Hubble diagrams with their full stat+sys covariance, plot and bin them, and fit flat ΛCDM, wCDM or w0waCDM.
 It can also compare samples, standardise per-SN SALT2/SALT3 fits with the Tripp formula, and plot light curves.
@@ -10,6 +13,12 @@ Part of the cosmo data MCP server family (sn · galaxy-surveys · cmb-data · we
 
 | | |
 |---|---|
+| Category | data |
+| Domain | cosmology |
+| HPC dispatch | yes (IRI + Globus via hep-genesis) |
+| Skill prefix | `sn` (`list_sn_skills`, `load_sn_skill`) |
+| Default port | `8010` (streamable-http) |
+| Hosted endpoint | none |
 | Surveys | Pantheon+ (18 surveys), DES-SN5YR, Union3/UNITY1.5, DES-Dovekie |
 | Tools | 21 (4 catalog, 9 summary statistic, 0 published result, 4 meta, 4 dispatch) |
 | Skills | 5 (`skills/`) |
@@ -127,13 +136,60 @@ The Tripp fit uses diagonal per-SN errors, not the full systematic covariance. D
 ## Install and run
 
 ```bash
-python -m venv .venv && .venv/bin/pip install -e ".[dev]"
-.venv/bin/python -m mcp_server                 # stdio
-.venv/bin/python -m mcp_server --transport streamable-http --port 8010
-MPLBACKEND=Agg .venv/bin/python -m pytest -q    # tests (network tests: -m network)
+git clone https://github.com/nesar-ai-assistant/sn-mcp-server.git && cd sn-mcp-server
+uv sync                                  # creates this server's own .venv from uv.lock
+./run_server.sh                          # stdio (what agent clients launch)
+./run_server.sh --transport streamable-http --port 8010   # URL endpoint at http://127.0.0.1:8010/mcp
 ```
 
-Offline tests only: `MPLBACKEND=Agg .venv/bin/python -m pytest -q -m "not network"`. Server smoke test: `.venv/bin/python tests/smoke_server.py`.
+Without uv: `python -m venv .venv && .venv/bin/pip install -e ".[dev]"`, then `./run_server.sh` as above.
+
+## Connect a client
+
+Claude Code (from the repo directory, `.mcp.json` is picked up automatically):
+
+```bash
+claude mcp add sn -- /path/to/sn-mcp-server/run_server.sh
+```
+
+Claude Desktop, Codex, ChatGPT, Antigravity and hep-genesis-agent: see
+[the library site](https://hep-ke.github.io/hep-mcp-servers/#connect).
+
+## Run on HPC
+
+Heavy tools can run on ALCF Polaris or NERSC Perlmutter through the hep-genesis IRI engine
+(job submission via IRI, staging via Globus). The server holds no credentials, project or
+workdir and never writes batch scripts or opens SSH sessions. Results are identical to a local run.
+
+| kernel | used by | duration hint (s) |
+|---|---|---|
+| `sn.kernels.fit_sn_cosmology` | `fit_sn_cosmology` (and `compare_sn_samples` mode `contours`, which calls it per sample) | 1800 |
+| `sn.kernels.standardize_sn_salt2` | Tripp standardisation of large SALT2/SALT3 tables (pack kernel) | 120 |
+
+- **Client-side (hosted servers, recommended).** `export_dispatch_pack` returns the kernels
+  (`tools/*/kernels.py`, pure numpy/scipy) with a manifest (`function`, `args_shape`, `pip_deps`,
+  `duration_hint_s`, `returns`); the client's hep-genesis harness runs them on its own facility account.
+- **Server-side (server on your own machine).** Install the hep-genesis backend
+  (`pip install -e <hep-genesis-agent>/backend[iri]`), check `auth_status`, then
+  `set_dispatch("polaris" | "perlmutter")`; heavy tools now run each call as one facility job and report
+  `computed_on`. `get_dispatch` shows the current site; `set_dispatch("local")` undoes it.
+
+The `hpc-dispatch-handoff` skill (`load_sn_skill("hpc-dispatch-handoff")`) walks through both modes,
+for example to run `fit_sn_cosmology` with `model="w0wacdm"` on the full Pantheon+ covariance.
+
+## Development and tests
+
+```bash
+uv sync --extra dev
+uv run ruff check .
+uv run pytest -m "not network and not slow"   # contract + science tests (what CI runs)
+uv run pytest -m network                       # tests that download public data
+uv run python tests/smoke_server.py            # live stdio server: lists tools and prompts
+```
+
+The generic files (`mcp_server/`, `tools/meta/`, `tests/test_contract.py`,
+`tests/smoke_server.py`, CI) come from the HEP-KE MCP server standard; do not
+edit them per server. Family data conventions: [docs/CONVENTIONS.md](docs/CONVENTIONS.md).
 
 ## Limitations
 
@@ -145,10 +201,12 @@ Offline tests only: `MPLBACKEND=Agg .venv/bin/python -m pytest -q -m "not networ
 - The absolute offset M/H0 is always marginalised. This server cannot measure H0.
 - Published chains are not served. Use the reference values from `describe_sn_dataset` for comparison only.
 
-## Citation
+## Citation and license
 
 - Pantheon+: Scolnic et al. 2022, ApJ 938, 113 (arXiv:2112.03863); Brout et al. 2022, ApJ 938, 110 (arXiv:2202.04077).
 - DES-SN5YR: DES Collaboration 2024, ApJL 973, L14 (arXiv:2401.02929); Vincenzi et al. 2024 (arXiv:2401.02945).
 - Union3/UNITY1.5: Rubin et al. 2023 (arXiv:2311.12098).
 - DES-Dovekie: Popovic et al. 2026 (arXiv:2511.07517).
 - SALT3 (DES-SN5YR fits): Kenworthy et al. 2021.
+
+License: MIT (see [LICENSE](LICENSE)).
