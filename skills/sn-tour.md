@@ -7,7 +7,7 @@ description: Five-minute all-local tour of the SN Ia server - list datasets, fet
 
 Goal: one call per tool family so a new user sees every capability and the
 headline numbers. Everything runs locally (first run downloads ~55 MB of
-covariances into `~/.cache/cosmo-mcp/sn-mcp-server`; later runs are offline).
+covariances into `~/.cache/cosmo-mcp/supernova-data-server`; later runs are offline).
 Use one `output_dir`, e.g. `output/tour`.
 
 ## 1. Datasets

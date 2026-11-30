@@ -1,7 +1,7 @@
-# sn-mcp-server
+# supernova-data-server
 
-[![CI](https://github.com/HEP-KE/sn-mcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/sn-mcp-server/actions/workflows/ci.yml)
-`data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-mcp-servers/)
+[![CI](https://github.com/HEP-KE/supernova-data-server/actions/workflows/ci.yml/badge.svg)](https://github.com/HEP-KE/supernova-data-server/actions/workflows/ci.yml)
+`data` `cosmology` `HPC`  ·  part of the [HEP-KE MCP server library](https://hep-ke.github.io/hep-servers/)
 
 MCP server for Type Ia supernova cosmology on public data: Pantheon+, DES-SN5YR, Union3/UNITY1.5 and DES-Dovekie.
 An agent can fetch Hubble diagrams with their full stat+sys covariance, plot and bin them, and fit flat ΛCDM, wCDM or w0waCDM.
@@ -47,7 +47,7 @@ No published result (chain) is served. `describe_sn_dataset` lists published ref
 - Bundled: the four Hubble-diagram tables, the Pantheon+ SALT2 fit table and the Pantheon+ light-curve index (`data/`, provenance in `data/README.md`). Union3 tools and Pantheon+ SALT2 tools need no network.
 - Download: covariances (Pantheon+ 33 MB, DES-SN5YR 16 MB, DES-Dovekie 6.2 MB), DES-SN5YR SALT3 metadata (662 kB), DES-SN5YR LCPLOT (7.4 MB) and Pantheon+ per-SN light curves. All come over HTTPS from `raw.githubusercontent.com` on first use.
 - Text covariances are parsed once and cached as `.npy` next to the download.
-- Cache: `~/.cache/cosmo-mcp/sn-mcp-server/<dataset>/`. Override the root with `$COSMO_MCP_DATA`.
+- Cache: `~/.cache/cosmo-mcp/supernova-data-server/<dataset>/`. Override the root with `$COSMO_MCP_DATA`.
 - Pre-fetch: call `fetch_sn_sample` once per dataset (and `fetch_sn_salt2_params` / `fetch_sn_lightcurve` for DES-SN5YR catalogs).
 - No tool queries a live service. Offline, every tool works once its files are bundled or cached.
 
@@ -136,7 +136,7 @@ The Tripp fit uses diagonal per-SN errors, not the full systematic covariance. D
 ## Install and run
 
 ```bash
-git clone https://github.com/HEP-KE/sn-mcp-server.git && cd sn-mcp-server
+git clone https://github.com/HEP-KE/supernova-data-server.git && cd supernova-data-server
 uv sync                                  # creates this server's own .venv from uv.lock
 ./run_server.sh                          # stdio (what agent clients launch)
 ./run_server.sh --transport streamable-http --port 8010   # URL endpoint at http://127.0.0.1:8010/mcp
@@ -149,11 +149,11 @@ Without uv: `python -m venv .venv && .venv/bin/pip install -e ".[dev]"`, then `.
 Claude Code (from the repo directory, `.mcp.json` is picked up automatically):
 
 ```bash
-claude mcp add sn -- /path/to/sn-mcp-server/run_server.sh
+claude mcp add sn -- /path/to/supernova-data-server/run_server.sh
 ```
 
 Claude Desktop, Codex, ChatGPT, Antigravity and hep-genesis-agent: see
-[the library site](https://hep-ke.github.io/hep-mcp-servers/#connect).
+[the library site](https://hep-ke.github.io/hep-servers/#connect).
 
 ## Run on HPC
 

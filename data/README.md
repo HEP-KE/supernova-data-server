@@ -2,7 +2,7 @@
 
 Each file is byte-identical to the upstream URL (md5-checked 2026-11-04). The large
 covariances are NOT bundled: `tools.common.fetch_file` downloads them on first use into
-`~/.cache/cosmo-mcp/sn-mcp-server/<dataset>/` (override with `$COSMO_MCP_DATA`).
+`~/.cache/cosmo-mcp/supernova-data-server/<dataset>/` (override with `$COSMO_MCP_DATA`).
 
 ## Data products
 | kind | what | examples in this server |
